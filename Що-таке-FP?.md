@@ -1,17 +1,19 @@
-Functional Programming (FP) - це парадигма програмувваня яка дозволяє конструювання програм використовуючи лише чисті функції (pure functions), тобто функції які не мають побічних ефектів (side effects).
+-То що ж це Functional Programming?
 
-І що таке ці side effects?
+-Functional Programming (FP) - це парадигма програмувваня яка дозволяє конструювання програм використовуючи лише чисті функції (pure functions), тобто функції які не мають побічних ефектів (side effects).
 
-Будь що окрім значень.
+-І що таке ці side effects?
+
+-Будь що окрім значень.
 Будь які дії окрім повернення результату (?) -- А як Я маю його вирахувати?
 Функція має side effects якщо вона робить щось окрім повернення результату, наприклад:
 * модифікація змінної
 * модифікація об'єкта чи структури данних
 * I/O операції
 
-А як тоді писати програми за допомогую FP? Усі ці side effects часина роботи програм, що пишуть щоденно.
+-А як тоді писати програми за допомогую FP? Усі ці side effects часина роботи програм, що пишуть щоденно.
 
-Поглянємо на наступний код:
+-Поглянємо на наступний код:
 ```scala
 class Cafe {
   def buyCoffee(cc: CreditCard): Coffee = {
@@ -62,4 +64,30 @@ class Cafe {
   } 
 }
 ```
-Замість Coffee, тепер ми повертаємо пару (Coffee, Charge) і цим ми відділили створення платежу від його обробки. Тобто ми повертаємо каву (Coffee) та створений платіж (Charge), який ми обробимо де інде.
+Замість Coffee, тепер ми повертаємо пару (Coffee, Charge) і цим ми відділили створення платежу від його обробки. Тобто ми повертаємо каву (Coffee) та створений платіж (Charge), який ми обробимо де інде. Об'єкт Charge який ми створили, просто зберігає кредитну карту та суму і має фукцію `combine` для об'єднання платежів з однієї карти:
+ ```scala
+case class Charge(cc: CreditCard, amount: Double) {
+  def combine(other: Charge): Charge =
+    if (cc == other.cc) Charge(cc, amount + other.amount)
+    else throw new Exception("Can't combine charges to different cards")
+  } 
+}
+```
+
+І давай ще поглянемо як буде виглядати покупки декількох чашок кави:
+```scala
+class Cafe {
+  def buyCoffees(cc: CreditCard, n: Int): (List[Coffee], Charge) = {
+    val purchases: List[(Coffee, Charge)] = List.fill(n)(buyCoffee(cc))
+    val (coffees, charges) = purchases.unzip(coffees, charges.reduce((c1,c2) => c1.combine(c2)))
+  } 
+
+  def buyCoffee(cc: CreditCard): (Coffee, Charge) = {
+    val cup = new Coffee()
+    (cup, Charge(cc, cup.price)
+  } 
+}
+```
+Так... тепер наше рішення виглядає краще - створяення платежа відділено від його обровки, `buyCoffee` використвуємо повторно, testability набагато краще, адже моки та інтерфейси тепер не є обов'язковими.
+
+-Круто, але як щодо реальних програм, ми ж не можемо писати все використовуючи лише pure function, хто буде виконувати inpure роботу? 
