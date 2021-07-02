@@ -53,4 +53,13 @@ Side-effect все ще на місці і ми все ще маємо надо�
 
 -Давай поглянемо, що нам пропонує функціональних підхід.
 
-
+Для початку приберемо side-effect:
+```scala
+class Cafe {
+  def buyCoffee(cc: CreditCard): (Coffee, Charge) = {
+    val cup = new Coffee()
+    (cup, Charge(cc, cup.price)
+  } 
+}
+```
+Замість Coffee, тепер ми повертаємо пару (Coffee, Charge) і цим ми відділили створення платежу від його обробки. Тобто ми повертаємо каву (Coffee) та створений платіж (Charge), який ми обробимо де інде.
